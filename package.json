@@ -1,6 +1,6 @@
 {
   "name": "osu-replay-app",
-  "version": "0.68.0",
+  "version": "0.68.1",
   "private": true,
   "description": "osu!-Replay-Viewer als PWA mit Netlify Functions (Login, API-Proxy, Gastmodus)",
   "engines": {

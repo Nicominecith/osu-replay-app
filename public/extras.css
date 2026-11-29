@@ -311,7 +311,7 @@ input[type=search]:focus,#usrch input:focus{border-color:#ff70ad!important;box-s
 
 
 /* v0.68 – Mascot feedback and optional beatmap background video */
-#stage{isolation:isolate}
+#stage{position:relative;overflow:hidden;isolation:isolate}
 #stage .map-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;opacity:.72;background:#080710}
 #stage #cv{position:relative;z-index:1;background:transparent}
 #pp:disabled{opacity:.42;cursor:wait;filter:grayscale(.45)}
