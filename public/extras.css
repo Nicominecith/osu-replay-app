@@ -222,3 +222,11 @@ a.x-team:hover,a.x-team:focus-visible{transform:translateY(-1px);border-color:va
 .x-team-go{color:var(--dim,#9b92c4);font-size:1.1rem}
 .x-group{--gc:#ff5fa2;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gc) 60%,transparent);background:color-mix(in srgb,var(--gc) 14%,transparent);font:inherit;font-size:.88rem}
 .x-group b{padding:2px 8px;border-radius:999px;background:var(--gc);color:#111;font-size:.72rem;letter-spacing:.04em}
+
+#xMode{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);max-width:100%;overflow:auto}
+#xMode button{border:0;border-radius:999px;padding:7px 16px;background:transparent;color:var(--dim,#9b92c4);font:inherit;font-weight:600;cursor:pointer;transition:background .25s,color .25s,transform .15s,box-shadow .25s}
+#xMode button:hover{color:#fff}#xMode button:active{transform:scale(.94)}
+#xMode button[aria-pressed=true]{background:linear-gradient(135deg,var(--pink,#ff5fa2),#a78bfa);color:#fff;box-shadow:0 4px 16px rgba(255,95,162,.35)}
+@keyframes xmIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+canvas.xm-in{animation:xmIn .4s ease-out}
+@media (prefers-reduced-motion:reduce){canvas.xm-in{animation:none}#xMode button{transition:none}}
