@@ -1,5 +1,5 @@
 // Service Worker: Offline-Unterstützung für Osu Replay
-const V = 'osu-replay-v72', DATA = V + '-data';
+const V = 'osu-replay-v74', DATA = V + '-data';
 const SHELL = ['/', '/index.html', '/extras.js', '/extras.css', '/modes.js', '/mascot.js', '/mascot/hi.webp', '/mascot/wait.webp', '/mascot/thumbs.webp', '/mascot/shock.webp', '/mascot/cheer.webp', '/mascot/shrug.webp', '/mascot/sleepy.webp', '/analysis.js', '/rankings.js', '/manifest.json', '/vendor/jszip.min.js', '/vendor/lzma-d-min.js', '/banner.png', '/favicon.png'];
 const EXTRA = [];
 self.addEventListener('install', e => {
@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
       if (u.searchParams.has('logout')) e.waitUntil(caches.delete(DATA));
       return;
     }
+    if (u.pathname.startsWith('/vendor/ffmpeg/')) return; // große Dateien nur über den HTTP-Cache
     if (u.pathname.startsWith('/api/') || u.pathname.startsWith('/.netlify/functions/')) {
       if (/\/(skin|skins)$/.test(u.pathname) || !/\/api\/(osu|beatmap)$/.test(u.pathname)) return; // nur Scores/Beatmaps offline vorhalten
       return e.respondWith(netFirst(req, DATA));

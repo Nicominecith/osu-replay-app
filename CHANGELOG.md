@@ -1,3 +1,11 @@
+## v0.74
+- .avi-Support: Map-Videos in .avi/.flv/.wmv/.mpg/.mkv werden in einem Web Worker mit ffmpeg.wasm zu H.264/MP4 umgewandelt (480p, ohne Ton, max. 7 min), im Cache gespeichert und beim nächsten Mal sofort genutzt.
+- Neue Dateien: public/vendor/ffmpeg/ (Kern 32 MB, nur bei Bedarf geladen), Test tests/video-transcode.test.mjs.
+
+## v0.73
+- Toasts: Container war durch `left:50%` auf halbe Breite geschrumpft und lag über der Steuerung; jetzt oben, volle Breite, kleinere Schrift.
+- „Video nicht unterstützt“ (.avi/.flv/.wmv) nur einmal pro Map.
+
 ## v0.72
 - Bug: `header { z-index: 30 }` galt für alle Seiten und lag über Einstellungen (z 9) und Player (z 5). Regel jetzt nur für `#app > header`; `#app/#guest/#login` bilden einen eigenen Stapel (z-index 1).
 

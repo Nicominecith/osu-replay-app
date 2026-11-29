@@ -374,7 +374,7 @@ header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-
   .gcard:hover,.gcard:focus-visible{border-radius:18px}
 }
 </style>
-<link rel="stylesheet" href="/extras.css?v=72">
+<link rel="stylesheet" href="/extras.css?v=74">
 </head>
 <body>
 <div id="offlineBar" hidden>Du bist offline – gespeicherte Inhalte werden genutzt.</div>
@@ -1260,24 +1260,35 @@ async function loadAudio(setId, file, bgName) {
 
 
 
-let vidTok = 0;
+let vidTok = 0, vidWorker = null;
 const VID_MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', ogg: 'video/ogg' };
+const VID_TRANS = ['avi', 'flv', 'wmv', 'mpg', 'mpeg', 'mkv', '3gp']; // werden im Browser per ffmpeg.wasm in MP4 umgewandelt
+function killVidWorker() { if (vidWorker) { try { vidWorker.terminate(); } catch {} vidWorker = null; } }
+function transcodeVideo(blob, ext, tok, onP) {
+  return new Promise(async (res, rej) => {
+    killVidWorker(); let w; try { w = vidWorker = new Worker('/vendor/ffmpeg/avi-worker.js'); } catch (e) { return rej(e); }
+    const end = () => { try { w.terminate(); } catch {} if (vidWorker === w) vidWorker = null; };
+    w.onmessage = e => { const d = e.data; if (d.type === 'p') onP && onP(d.p); else if (d.type === 'done') { end(); res(new Blob([d.buf], { type: 'video/mp4' })); } else if (d.type === 'err') { end(); rej(new Error(d.msg)); } };
+    w.onerror = e => { end(); rej(new Error(e.message || 'worker')); };
+    const buf = await blob.arrayBuffer(); if (tok !== vidTok) { end(); return rej(new Error('abort')); }
+    w.postMessage({ ext, buf }, [buf]);
+  });
+}
 async function loadMapBackgroundVideo(setId, filename, offset = 0) {
   const tok = ++vidTok, el = $('#mapVideo'), say = m => { if (window.xExtras && tok === vidTok) xExtras.toast(m); };
-  if (!el) return;
+  killVidWorker(); if (!el) return;
   el.pause(); if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; } el.removeAttribute('src'); el.load(); el.hidden = true; el.dataset.show = '0';
   if (!S.mapVideo || !filename || !setId) return;
-  const ext = (filename.split('.').pop() || '').toLowerCase();
-  // Browser spielen nur mp4/webm/mov/ogv; .avi/.flv/.wmv würden nur Daten verbrauchen -> Standbild bleibt
-  if (!VID_MIME[ext]) return say('Die Map hat ein Video (.' + ext + '), das der Browser nicht abspielen kann. Das Standbild bleibt.');
-  const attach = blob => {
-    if (tok !== vidTok) return false; const b2 = new Blob([blob], { type: VID_MIME[ext] }), u = URL.createObjectURL(b2);
+  const ext = (filename.split('.').pop() || '').toLowerCase(), tc = !VID_MIME[ext];
+  if (tc && !VID_TRANS.includes(ext)) { window.vidWarned = window.vidWarned || new Set(); if (!window.vidWarned.has(setId)) { window.vidWarned.add(setId); say('Video (.' + ext + ') wird nicht unterstützt – Standbild bleibt.'); } return; }
+  const mime = tc ? 'video/mp4' : VID_MIME[ext], attach = blob => {
+    if (tok !== vidTok) return false; const u = URL.createObjectURL(new Blob([blob], { type: mime }));
     el.src = u; el.dataset.objectUrl = u; el.hidden = false; el.muted = true; el.loop = false; el.playsInline = true; el.dataset.show = '0'; el.classList.toggle('contain', !!S.mapVideoContain);
     el.onloadedmetadata = () => { try { el.currentTime = 0; } catch {} };
     el.onerror = () => { el.hidden = true; el.removeAttribute('src'); say('Das Map-Video konnte nicht abgespielt werden. Das Standbild bleibt.'); };
     el.play().catch(() => {}); return true;
   };
-  const key = `/__mapvideo/${setId}/${filename.toLowerCase()}`; let cache = null;
+  const key = `/__mapvideo/${setId}/${filename.toLowerCase()}${tc ? '.mp4' : ''}`; let cache = null;
   try { cache = await caches.open('osu-replay-video'); const hit = await cache.match(key); if (hit) { if (attach(await hit.blob())) return; } } catch {}
   say('Lade Map-Video im Hintergrund …');
   // Separate optional request (ohne noVideo); das Replay startet bereits, das Video kommt nach
@@ -1290,9 +1301,15 @@ async function loadMapBackgroundVideo(setId, filename, offset = 0) {
       if (!ab.byteLength || ab.byteLength > MAX_MAPZIP) continue;
       const zip = zipGuard(await JSZip.loadAsync(ab)), f = zip.file(filename) || Object.values(zip.files).find(x => x.name.toLowerCase() === filename.toLowerCase());
       if (!f) continue;
-      const blob = await f.async('blob'); if (!blob.size || blob.size > 150 * 1024 * 1024) continue;
-      if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': VID_MIME[ext] } })); } catch {} }
-      if (attach(blob)) say('Map-Video geladen'); return;
+      let blob = await f.async('blob'); if (!blob.size || blob.size > 150 * 1024 * 1024) continue;
+      if (tc) {
+        if (blob.size > 90 * 1024 * 1024) return say('Das Video (.' + ext + ') ist zu groß zum Umwandeln. Standbild bleibt.');
+        say('Video (.' + ext + ') wird für den Browser umgewandelt – das dauert etwas, danach ist es gespeichert …'); let q4 = 0;
+        try { blob = await transcodeVideo(blob, ext, tok, p => { const s = Math.floor(p * 4); if (s > q4 && s < 4) { q4 = s; say('Video-Umwandlung ' + s * 25 + ' %'); } }); } catch (e) { if (tok === vidTok) say('Video konnte nicht umgewandelt werden. Standbild bleibt.'); return; }
+        if (tok !== vidTok) return;
+      }
+      if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': mime } })); } catch {} }
+      if (attach(blob)) say('Map-Video bereit'); return;
     } catch {}
   }
   say('Map-Video konnte nicht geladen werden. Das Standbild bleibt.');
@@ -1673,7 +1690,7 @@ $('#spdv').onclick = () => { $('#spd').value = 1; spdUpd(); };
 let seeking = false;
 $('#seek').oninput = e => { t = +e.target.value; seeking = true; clearTimeout(seeking.t); setTimeout(() => seeking = false, 300); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { playing = false; if (audio) audio.pause(); } });
-$('#close').onclick = () => { vidTok++; $('#viewer').hidden = true; playing = false; if (audio) audio.pause(); resetVideo(); };
+$('#close').onclick = () => { vidTok++; killVidWorker(); $('#viewer').hidden = true; playing = false; if (audio) audio.pause(); resetVideo(); };
 
 /* ---------- Ohne Anmeldung: eigene .osr-Datei öffnen ---------- */
 async function lookupMd5(md5) {
@@ -1747,7 +1764,7 @@ try { if (!localStorage.getItem('osuTutDone')) showTut(0); } catch { showTut(0);
 
 init();
 </script>
-<script src="/extras.js?v=72"></script>
+<script src="/extras.js?v=74"></script>
 <script src="/modes.js?v=4"></script>
 <script src="/analysis.js?v=1"></script>
 <script src="/rankings.js?v=2"></script>

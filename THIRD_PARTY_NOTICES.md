@@ -47,3 +47,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+
+## FFmpeg / ffmpeg.wasm (public/vendor/ffmpeg)
+- `@ffmpeg/core` 0.12.10 (ffmpeg.wasm, MIT-Wrapper) enthält FFmpeg (LGPL/GPL) und x264 (GPL v2). Quellcode: https://github.com/ffmpegwasm/ffmpeg.wasm und https://ffmpeg.org/ · https://www.videolan.org/developers/x264.html
+- Verwendung: nur im Browser (Web Worker), um Map-Videos (.avi, .flv, .wmv …) in MP4 umzuwandeln. Die Dateien sind unverändert aus dem npm-Paket übernommen.

@@ -57,3 +57,8 @@
   from = "/embed"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/vendor/ffmpeg/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
