@@ -2,7 +2,7 @@
    (t, playing, M, F, rate, end, audio, S, me, curScore, osrBuf, $, esc, openReplay, openLocalReplay …). */
 (() => {
   'use strict';
-  const VER = '0.67', MODES = ['osu!standard', 'osu!taiko', 'osu!catch', 'osu!mania'];
+  const VER = '0.68', MODES = ['osu!standard', 'osu!taiko', 'osu!catch', 'osu!mania'];
   const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
   const firstRun = !ls.get('osuLang');
   let lang = ls.get('osuLang') || 'en';

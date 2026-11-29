@@ -309,3 +309,19 @@ input[type=search]:focus,#usrch input:focus{border-color:#ff70ad!important;box-s
 @media(max-width:420px){.wrap{padding:12px}header{padding:10px!important}#who img{width:42px!important;height:42px!important}.mascot-welcome img{width:76px;height:76px}.mascot-welcome small{font-size:.75rem}.row{min-height:72px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* v0.68 – Mascot feedback and optional beatmap background video */
+#stage{isolation:isolate}
+#stage .map-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;opacity:.72;background:#080710}
+#stage #cv{position:relative;z-index:1;background:transparent}
+#pp:disabled{opacity:.42;cursor:wait;filter:grayscale(.45)}
+#msg{position:relative;min-height:34px;padding:8px 10px 8px 42px;border-radius:12px;background:linear-gradient(90deg,#ff70ad18,#a6e8df0a);border:1px solid #ff70ad30}
+#msg:before{content:"";position:absolute;left:8px;top:50%;width:28px;height:28px;transform:translateY(-50%);background:url('/mascot-avatar.png') center/cover no-repeat;border-radius:8px}
+#msg:empty{display:none}
+#msg[role="alert"],#gMsg.err{border-color:#ff707088;background:#ff404018}
+#msg:not(:empty){animation:mascot-status-in .18s ease-out}
+@keyframes mascot-status-in{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#msg:not(:empty){animation:none}}
+
+#gMsg:not(:empty){position:relative;padding:8px 10px 8px 42px;border-radius:12px;background:#ff70ad12;border:1px solid #ff70ad30}
+#gMsg:not(:empty):before{content:"";position:absolute;left:8px;top:50%;width:26px;height:26px;transform:translateY(-50%);background:url('/mascot-avatar.png') center/cover no-repeat;border-radius:8px}

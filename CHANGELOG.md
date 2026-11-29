@@ -1,3 +1,12 @@
+# Changelog
+
+## v0.68
+- Maskottchen wird auch bei Replay-Ladezuständen und Statusmeldungen angezeigt.
+- Optionale Beatmap-Hintergrundvideos: Video-Datei aus dem Beatmap-Archiv wird bei aktivierter Einstellung geladen, stumm und synchron zum Replay abgespielt.
+- Neue Einstellung „Beatmap-Hintergrundvideo abspielen“ (standardmäßig aktiviert).
+- Replay-Play-Steuerung ist während des Ladens gesperrt und wird erst nach erfolgreichem Aufbau der Replay-Objekte freigegeben.
+- Service-Worker-Cache auf v68 aktualisiert.
+
 ## v0.66
 - A/B-Replay-Vergleich (zweites .osr, Geister-Cursor, Vergleichstabelle), PP-Verlauf (geschätzt), Over-/Underaim.
 - Embed-Code und /embed-Seite (nur dort Einbettung erlaubt), Community-Skins mit einem Tipp, Einstellungs-Code.
