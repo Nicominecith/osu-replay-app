@@ -330,7 +330,7 @@ input[type=search]:focus,#usrch input:focus{border-color:#ff70ad!important;box-s
 /* ===== v0.69 · Maskottchen-Design & UI-Politur ===== */
 :root{--m-grad:linear-gradient(135deg,#ff9ac4,#c7a6ff);--m-glow:0 10px 30px #ff70ad2b;--m-card:#ffffff08;--m-line:#ffffff14}
 body{background:radial-gradient(900px 520px at 6% -8%,#ff70ad22,transparent 62%),radial-gradient(820px 520px at 100% 0,#b99aff1f,transparent 58%),var(--bg);background-attachment:fixed}
-header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:#11101acc!important;border-bottom:1px solid var(--m-line)}
+#app>header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:#11101acc!important;border-bottom:1px solid var(--m-line)}
 #who img{box-shadow:0 0 0 2px #ff9ac455,0 6px 16px #0005}
 .btn{background:var(--m-grad);box-shadow:var(--m-glow);transition:transform .15s,box-shadow .2s,filter .2s}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}.btn:active{transform:scale(.97)}
@@ -376,3 +376,6 @@ input:focus,textarea:focus,select:focus{border-color:#ff9ac4!important;box-shado
 #stage canvas#cv{background:#0a0914}
 #stage.vid canvas#cv{background:transparent}
 .x-viewing #app,.x-viewing #guest,.x-viewing #login{visibility:hidden}
+
+/* v0.72: Seiten bilden eigenen Stapel, damit die Kopfleiste nie über Einstellungen/Player liegt */
+#app,#guest,#login{position:relative;z-index:1}

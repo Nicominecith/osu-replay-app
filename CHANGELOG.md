@@ -1,3 +1,6 @@
+## v0.72
+- Bug: `header { z-index: 30 }` galt für alle Seiten und lag über Einstellungen (z 9) und Player (z 5). Regel jetzt nur für `#app > header`; `#app/#guest/#login` bilden einen eigenen Stapel (z-index 1).
+
 ## v0.71
 - Video: Replay startet sofort; Map-Video lädt im Hintergrund (nicht mehr blockierend), mit Cache, weiterem Mirror, Dateityp-Fix, 120-s-Limit; Abbruch beim Schließen.
 - Layout: Stage ist Bezugsrahmen für Video/Overlays; Canvas hat eigenen Hintergrund; Startseite wird im Player ausgeblendet.

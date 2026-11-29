@@ -76,3 +76,8 @@ test('Video: Replay wartet nicht mehr auf den Video-Download, Cache und Stage-Fi
   const css = readFileSync(new URL('../public/extras.css', import.meta.url), 'utf8');
   assert.ok(css.includes('#stage{position:relative;isolation:isolate}') && css.includes('.x-viewing #app'));
 });
+test('Kopfleiste liegt nie über Overlays (z-index nur in eigenem Stapel)', () => {
+  const css = readFileSync(new URL('../public/extras.css', import.meta.url), 'utf8');
+  assert.ok(!/(^|\n)header\{position:sticky/.test(css));
+  assert.ok(css.includes('#app>header{position:sticky;top:0;z-index:30;') && css.includes('#app,#guest,#login{position:relative;z-index:1}'));
+});
