@@ -11,14 +11,14 @@
   "lang": "en",
   "icons": [
     {
-      "src": "favicon.png",
-      "sizes": "any",
+      "src": "/mascot-avatar.png",
+      "sizes": "256x256",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "favicon.png",
-      "sizes": "any",
+      "src": "/mascot-avatar.png",
+      "sizes": "256x256",
       "type": "image/png",
       "purpose": "maskable"
     }
