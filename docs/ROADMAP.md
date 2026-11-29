@@ -1,23 +1,3 @@
-# Roadmap – Stand v0.68.2
-
-## Fertig
-- Video-Event-Parser toleriert Leerzeichen und normalisiert Dateipfade.
-- Zusätzlicher Download-Mirror und Fehlerstatus für Map-Videos.
-- Maskottchen in Replay-Statusmeldungen und Lade-/Fehlerzuständen.
-- Optionale Beatmap-Hintergrundvideos im Replay, sofern Video-Datei im Beatmap-Archiv vorhanden und vom Browser dekodierbar.
-- Video-Einstellung in „Einstellungen → Live-Ansicht“; Auswahl wird lokal gespeichert.
-- Replay-Play bleibt bis zum Abschluss des Replay-Aufbaus gesperrt.
-- „Neu & Roadmap“ zeigt Versionshinweise zu v0.68.
-
-## Bekannte Einschränkungen
-- Nicht jede Beatmap enthält ein Video.
-- Manche Video-Codecs/Container werden auf einzelnen Mobilbrowsern nicht unterstützt.
-- Große Beatmap-Archive können je nach Mirror, Verbindung und Speicherlimit nicht geladen werden.
-
-## Weiter geplant
-- Sichtbarer Ladefortschritt und konkretere Fehlermeldung, wenn ein Beatmap-Video nicht verfügbar oder nicht dekodierbar ist.
-- Video-Download-Caching, damit dasselbe Beatmap-Video beim nächsten Replay nicht erneut geladen werden muss.
-
 # Status der Update-Liste (Stand v0.68)
 
 ## Neu in v0.68

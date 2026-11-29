@@ -113,7 +113,7 @@
   /* ---------- Darstellung ---------- */
   let si = clamp(get('osuScroll', 2) | 0, 0, SPD.length - 1);
   const spd = () => SPD[si];
-  const bg = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 960, 720); g.globalAlpha = 1; if (S.bg && bgImg && bgImg.naturalWidth) { const k = Math.max(960 / bgImg.naturalWidth, 720 / bgImg.naturalHeight), w = bgImg.naturalWidth * k, hh = bgImg.naturalHeight * k; g.globalAlpha = 1 - S.dim / 100; g.drawImage(bgImg, (960 - w) / 2, (720 - hh) / 2, w, hh); g.globalAlpha = 1; } g.fillStyle = 'rgba(8,6,20,.35)'; g.fillRect(0, 0, 960, 720); g.textAlign = 'center'; g.textBaseline = 'middle'; };
+  const bg = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 960, 720); g.globalAlpha = 1; if (S.bg && bgImg && bgImg.naturalWidth && !vidOn()) { const k = Math.max(960 / bgImg.naturalWidth, 720 / bgImg.naturalHeight), w = bgImg.naturalWidth * k, hh = bgImg.naturalHeight * k; g.globalAlpha = 1 - S.dim / 100; g.drawImage(bgImg, (960 - w) / 2, (720 - hh) / 2, w, hh); g.globalAlpha = 1; } g.fillStyle = 'rgba(8,6,20,.35)'; g.fillRect(0, 0, 960, 720); g.textAlign = 'center'; g.textBaseline = 'middle'; };
   const evAt = (m, t) => { const ev = m.ev; if (!ev.length || ev[0].t > t) return null; let l = 0, r = ev.length - 1; while (l < r) { const k = (l + r + 1) >> 1; ev[k].t <= t ? l = k : r = k - 1; } return ev[l]; };
   const lastJ = (m, t) => { const J = m.jl; let l = 0, r = J.length - 1; if (!J.length || J[0].jt > t) return null; while (l < r) { const k = (l + r + 1) >> 1; J[k].jt <= t ? l = k : r = k - 1; } return J[l]; };
   const JC = ['#ff4d6d', '#ffd166', '#7de3d0', '#6ea8ff'];

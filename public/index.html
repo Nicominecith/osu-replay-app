@@ -474,7 +474,7 @@ header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-
     <button class="vb" id="gear2" data-ic="gear"><span>Einstellungen</span></button>
     <button class="vb" id="close" data-ic="x"><span>Schließen</span></button>
   </div>
-  <div id="stage"><video id="mapVideo" class="map-bg-video" muted playsinline hidden></video><canvas id="cv" width="960" height="720"></canvas>
+  <div id="stage"><video id="mapVideo" class="map-bg-video" muted loop playsinline hidden></video><canvas id="cv" width="960" height="720"></canvas>
   <div id="vp" hidden>
     <video id="vid" playsinline preload="auto"></video>
     <div id="vbig" hidden data-ic="play"></div>
@@ -541,7 +541,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { b.clo
 
 /* ---------- Einstellungen ---------- */
 const DEF = {
-  bg: true, dim: 78, trail: true, cursor: 1, hud: true, ticks: true, speed: '1', hitsounds: true, hsVol: 60, musicVol: 80, liveSkin: '', mapVideo: true
+  bg: true, mapVideo: true, mapVideoContain: false, dim: 78, trail: true, cursor: 1, hud: true, ticks: true, speed: '1', hitsounds: true, hsVol: 60, musicVol: 80, liveSkin: ''
 };
 let S = { ...DEF }; try { Object.assign(S, JSON.parse(localStorage.getItem('osuSet') || '{}')); } catch {}
 for (const k of Object.keys(S)) if (!(k in DEF)) delete S[k];
@@ -550,7 +550,7 @@ if (typeof S.liveSkin === 'string' && S.liveSkin.length > 200) S.liveSkin = '';
 const saveS = () => { try { localStorage.setItem('osuSet', JSON.stringify(S)); } catch {} };
 const pct = [0, 100, 5, '%'];
 const SCH = [
-  ['Live-Ansicht', [['bg', 'Hintergrundbild', 't'], ['mapVideo', 'Beatmap-Hintergrundvideo abspielen', 't'], ['dim', 'Hintergrund abdunkeln', 'r', 0, 95, 5, '%'], ['trail', 'Cursor-Trail', 't'], ['cursor', 'Cursor-Größe', 'r', .5, 2, .1, 'x'], ['hud', 'HUD (Health, Score, Combo, Accuracy)', 't'], ['ticks', 'Slider-Ticks anzeigen', 't'], ['liveSkin', 'Eigener osu!-Skin (.osk)', 'ls'], ['speed', 'Start-Geschwindigkeit', 'r', .25, 3, .05, 'x']]],
+  ['Live-Ansicht', [['bg', 'Hintergrundbild', 't'], ['mapVideo', 'Beatmap-Hintergrundvideo abspielen', 't'], ['mapVideoContain', 'Video komplett zeigen (nicht zuschneiden)', 't'], ['dim', 'Hintergrund abdunkeln', 'r', 0, 95, 5, '%'], ['trail', 'Cursor-Trail', 't'], ['cursor', 'Cursor-Größe', 'r', .5, 2, .1, 'x'], ['hud', 'HUD (Health, Score, Combo, Accuracy)', 't'], ['ticks', 'Slider-Ticks anzeigen', 't'], ['liveSkin', 'Eigener osu!-Skin (.osk)', 'ls'], ['speed', 'Start-Geschwindigkeit', 'r', .25, 3, .05, 'x']]],
   ['Live-Ansicht · Ton', [['hitsounds', 'Hitsounds', 't'], ['hsVol', 'Hitsound-Lautstärke', 'r', ...pct], ['musicVol', 'Musik-Lautstärke', 'r', ...pct]]],
 ];
 function openSettings() {
@@ -571,7 +571,6 @@ setBody.addEventListener('input', e => {
   S[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
   if (el.type === 'range') $('#v_' + k).textContent = el.value + el.dataset.u;
   saveS();
-  if (k === 'mapVideo' && M && curScore) loadMapBackgroundVideo(curScore.beatmapset.id, M.video, M.videoOffset || 0);
 });
 setBody.addEventListener('click', e => {
   const del = e.target.closest('[data-lsdel]'); if (del) { e.stopPropagation(); lsDel(del.dataset.lsdel); return; }
@@ -1031,7 +1030,8 @@ let nicoHist = false; // Android-Zurück-Taste schließt das Spiel statt die Sei
 addEventListener('popstate', () => { const f = $('#nicominecithFrame'); if (!f.hidden) { nicoHist = false; f.hidden = true; $('#nicominecithIf').removeAttribute('src'); } });
 // Schwarzer Bildschirm auf manchen Handys: WebGPU im Spiel rendert dort schwarz -> einmalig auf WebGL stellen (später in den Spiel-Einstellungen änderbar)
 function forceGameGl() { try { if (localStorage.getItem('osuGameGlSet')) return; const c = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; if (!c.renderer || c.renderer === 'auto') { c.renderer = 'webgl'; localStorage.setItem(GKEY, JSON.stringify(c)); } localStorage.setItem('osuGameGlSet', '1'); } catch {} }
-$('#nicominecithBtn').onclick = async () => { if (!nicoHist) { try { history.pushState({ nicoGame: 1 }, ''); nicoHist = true; } catch {} } const f = $('#nicominecithIf'); if (!f.src) { await Promise.race([syncGameSkin(), new Promise(r => setTimeout(r, 4000))]); forceGameGl(); f.src = '/nicominecith/index.html?v=45'; } $('#nicominecithFrame').hidden = false; };
+function syncGameVideo() { try { const c = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; c.backgroundVideo = !!S.mapVideo; localStorage.setItem(GKEY, JSON.stringify(c)); } catch {} }
+$('#nicominecithBtn').onclick = async () => { if (!nicoHist) { try { history.pushState({ nicoGame: 1 }, ''); nicoHist = true; } catch {} } const f = $('#nicominecithIf'); if (!f.src) { await Promise.race([syncGameSkin(), new Promise(r => setTimeout(r, 4000))]); forceGameGl(); syncGameVideo(); f.src = '/nicominecith/index.html?v=45'; } $('#nicominecithFrame').hidden = false; };
 $('#mvback').onclick = () => { $('#mapview').hidden = true; };
 $('#mvplay').onclick = () => { if (!curScore) return; if (!me && !curScore._osrBuf) { $('#mvlogin').hidden = false; return; } openReplay(curScore); };
 $('#mvinfo').onclick = () => showInfo();
@@ -1091,13 +1091,7 @@ function parseMap(txt, mods) {
     if (l[0] === '[') { sec = l; continue; }
     if (sec === '[General]' && l.startsWith('AudioFilename:')) m.audio = l.slice(14).trim();
     else if (sec === '[Difficulty]') { const [k, v] = l.split(':'); m.d[k] = +v; }
-    else if (sec === '[Events]') {
-      const bm = /^0,0,"([^"]+)"/.exec(l);
-      const vm = /^Video\s*,\s*(-?\d+)\s*,\s*"([^"]+)"/i.exec(l);
-      if (bm) m.bg = bm[1];
-      else if (vm) { m.videoOffset = Number(vm[1]) || 0; m.video = vm[2].replace(/\\/g, '/').trim(); }
-      else if (l.startsWith('2,')) { const q = l.split(','); m.br.push([+q[1], +q[2]]); }
-    }
+    else if (sec === '[Events]') { const bm = /^0,0,"([^"]+)"/.exec(l), vm = /^(?:Video|1),\s*(-?\d+)\s*,\s*"?([^",]+)"?/i.exec(l); if (vm) { m.video = vm[2].trim(); m.videoOffset = +vm[1] || 0; } else if (bm) m.bg = bm[1]; else if (l.startsWith('2,')) { const q = l.split(','); m.br.push([+q[1], +q[2]]); } }
     else if (sec === '[TimingPoints]') { const a = l.split(','); m.tp.push({ t: +a[0], bl: +a[1], un: a[6] !== '0' }); }
     else if (sec === '[HitObjects]') {
       const a = l.split(','), o = { x: +a[0], y: +a[1], t: +a[2], type: +a[3], hs: +a[4] };
@@ -1269,74 +1263,53 @@ async function loadAudio(setId, file, bgName) {
 async function loadMapBackgroundVideo(setId, filename, offset = 0) {
   const el = $('#mapVideo');
   if (!el) return;
-  el.pause();
-  if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; }
-  el.removeAttribute('src'); el.load(); el.hidden = true;
-  if (!S.mapVideo || !filename || !setId) return false;
-  const wanted = filename.split(String.fromCharCode(92)).join('/').replace(/^[/]+/, '').toLowerCase();
-  const find = z => z.file(filename) || Object.values(z.files).find(x =>
-    x.name.split(String.fromCharCode(92)).join('/').replace(/^[/]+/, '').toLowerCase() === wanted
-  );
-  // Request the normal archive: noVideo=1 would remove the video file.
-  // Mirria documents a with-video endpoint; the other mirrors are fallbacks.
-  const urls = [
-    `https://mirror.lisek.cc/api/v1/download/${setId}`,
-    `https://api.nerinyan.moe/d/${setId}`,
-    `https://catboy.best/d/${setId}`,
+  el.pause(); if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; } el.removeAttribute('src'); el.load(); el.hidden = true;
+  if (!S.mapVideo || !filename || !setId) return;
+  // Browser spielen nur mp4/webm/mov/ogv; .avi/.flv/.wmv würden nur Daten verbrauchen -> Standbild bleibt
+  if (!/\.(mp4|m4v|webm|mov|ogv|ogg)$/i.test(filename)) { if (window.xExtras) xExtras.toast('Die Map hat ein Video (' + filename.split('.').pop().toLowerCase() + '), das der Browser nicht abspielen kann. Das Standbild bleibt.'); return; }
+  // Separate optional request: the normal audio download keeps using noVideo=true.
+  for (const url of [
+    `https://api.nerinyan.moe/d/${setId}?NoHitsound=true&NoStoryboard=true`,
     `https://osu.direct/api/d/${setId}`
-  ];
-  for (const url of urls) {
+  ]) {
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(60000) });
+      const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
       if (!r.ok) continue;
       const ab = await r.arrayBuffer();
-      if (ab.byteLength < 1000 || ab.byteLength > MAX_MAPZIP) continue;
+      if (!ab.byteLength || ab.byteLength > MAX_MAPZIP) continue;
       const zip = zipGuard(await JSZip.loadAsync(ab));
-      const f = find(zip);
-      if (!f || f.dir) continue;
-      const rawBlob = await f.async('blob');
-      const ext = filename.split('.').pop().toLowerCase();
-      const videoMime = ({ mp4: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', ogg: 'video/ogg', mov: 'video/quicktime' })[ext] || rawBlob.type || 'application/octet-stream';
-      const blob = new Blob([rawBlob], { type: videoMime });
-      if (!blob.size || blob.size > 150 * 1024 * 1024) continue;
-      const objectUrl = URL.createObjectURL(blob);
-      el.src = objectUrl; el.dataset.objectUrl = objectUrl;
-      el.muted = true; el.loop = false; el.playsInline = true; el.preload = 'auto';
-      el.dataset.offset = String(offset);
-      el.onloadedmetadata = () => { el.currentTime = 0; syncMapBackgroundVideo(); };
-      el.onended = () => { el.pause(); };
-      el.hidden = false;
-      await new Promise(resolve => {
-        if (el.readyState >= 2) return resolve();
-        const done = () => { el.removeEventListener('canplay', done); el.removeEventListener('error', done); resolve(); };
-        el.addEventListener('canplay', done, { once: true });
-        el.addEventListener('error', done, { once: true });
-        setTimeout(done, 12000);
-      });
-      if (!el.error && el.readyState >= 2) { syncMapBackgroundVideo(); return true; }
-      URL.revokeObjectURL(objectUrl); delete el.dataset.objectUrl;
-      el.removeAttribute('src'); el.load(); el.hidden = true;
+      const f = zip.file(filename) || Object.values(zip.files).find(x => x.name.toLowerCase() === filename.toLowerCase());
+      if (!f) continue;
+      const blob = await f.async('blob');
+      if (!blob.size || blob.size > 120 * 1024 * 1024) continue;
+      const urlObj = URL.createObjectURL(blob);
+      el.src = urlObj; el.dataset.objectUrl = urlObj; el.hidden = false; el.muted = true; el.loop = false; el.playsInline = true; el.dataset.show = '0'; el.classList.toggle('contain', !!S.mapVideoContain);
+      el.onloadedmetadata = () => { try { el.currentTime = 0; } catch {} };
+      el.onerror = () => { el.hidden = true; el.removeAttribute('src'); if (window.xExtras) xExtras.toast('Das Map-Video konnte nicht abgespielt werden. Das Standbild bleibt.'); }; // kaputtes Video: Standbild kommt zurück
+      el.play().catch(() => {});
+      return;
     } catch {}
   }
-  if (S.mapVideo && filename) {
-    const status = $('#msg');
-    if (status) status.textContent = 'Beatmap-Video konnte nicht geladen werden – Hintergrundbild wird angezeigt.';
-  }
-  return false;
 }
+// Hintergrundvideo hat Vorrang: läuft es (Einstellung an, Video geladen), wird das Standbild nicht mehr gezeichnet
+function vidOn() { const el = document.getElementById('mapVideo'); return !!(S.mapVideo && el && !el.hidden && el.src && el.readyState >= 2 && !el.error && el.dataset.show === '1'); }
 function syncMapBackgroundVideo() {
   const el = $('#mapVideo');
-  if (!el || el.hidden || !el.src || !M) return;
-  const offset = Number(el.dataset.offset || 0);
-  const target = t - offset;
-  if (target < 0) { if (!el.paused) el.pause(); return; }
-  if (Number.isFinite(el.duration) && target >= el.duration) { if (!el.paused) el.pause(); return; }
-  if (Math.abs(el.currentTime - target / 1000) > 0.35) {
-    try { el.currentTime = target / 1000; } catch {}
-  }
+  if (!el || el.hidden || !el.src) return;
+  const op = String(Math.max(.05, 1 - S.dim / 100)); if (el.style.opacity !== op) el.style.opacity = op; // Abdunkeln wirkt auch auf das Video
+  el.classList.toggle('contain', !!S.mapVideoContain);
+  const r = Math.min(4, Math.max(.25, rate || 1)); if (el.playbackRate !== r) el.playbackRate = r; // DT/HT: Video läuft im gleichen Tempo
+  const dur = el.duration, wanted = (t - (M && M.videoOffset || 0)) / 1000;
+  // Vor dem Videostart und nach dem Videoende zeigt die Map wieder das Standbild (wie in osu!)
+  const show = wanted >= 0 && !(Number.isFinite(dur) && wanted >= dur) && el.readyState >= 2;
+  const sh = show ? '1' : '0'; if (el.dataset.show !== sh) { el.dataset.show = sh; el.style.visibility = show ? 'visible' : 'hidden'; }
+  if (!show) { if (!el.paused) el.pause(); return; }
+  const tol = playing ? .3 : .04;
+  if (!el.seeking && Math.abs(el.currentTime - wanted) > tol) { try { el.currentTime = wanted; } catch {} }
   if (playing && el.paused) el.play().catch(() => {});
   if (!playing && !el.paused) el.pause();
 }
+
 async function retryAudio() { // Ton erneut laden, wenn alle Spiegel-Server vorher nicht erreichbar waren
   if (!M || audio || !curScore || !M.audio || retryAudio.busy) return; retryAudio.busy = true;
   const msg = x => ($('#msg').textContent = x); msg('Lade Ton…');
@@ -1561,7 +1534,7 @@ function revArrow(o, atEnd, R, al, t) {
 function draw(t) {
   if (M.mode) return xmDraw(t);
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 960, 720); g.globalAlpha = 1;
-  if (S.bg && bgImg && bgImg.naturalWidth && (!$('#mapVideo') || $('#mapVideo').hidden)) {
+  if (S.bg && bgImg && bgImg.naturalWidth && !vidOn()) {
     const k = Math.max(960 / bgImg.naturalWidth, 720 / bgImg.naturalHeight), w = bgImg.naturalWidth * k, hh = bgImg.naturalHeight * k;
     g.globalAlpha = 1 - S.dim / 100; g.drawImage(bgImg, (960 - w) / 2, (720 - hh) / 2, w, hh); g.globalAlpha = 1;
   }
@@ -1750,7 +1723,7 @@ let tutI = 0;
 function tutDone() { try { localStorage.setItem('osuTutDone', '1'); } catch {} }
 function tutRender() {
   const s = TUT[tutI], last = tutI === TUT.length - 1;
-  $('#tutArt').innerHTML = s.art === 'banner' ? `<img src="banner.png" alt="Osu Replay" decoding="async" onerror="this.onerror=null;this.src='https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/e275d85e-fccd-4b15-839b-078fb61a72d2/mcp/b872fa8f-ec81-4289-a3a3-2d8d30fdd303/u1-e1-1.png'">` : `<div class="ico" aria-hidden="true">${s.art}</div>`;
+  $('#tutArt').innerHTML = s.art === 'banner' ? `<img src="banner.png" alt="Osu Replay" decoding="async" onerror="this.onerror=null;this.src='https://azyjlkhpdgafuobyxoax.supabase.co/storage/v1/object/public/asset-images/e275d85e-fccd-4b15-839b-078fb61a72d2/mcp/b872fa8f-ec81-4289-a3a3-2d8d30fdd303/u1-e1-1.png'">` : `${({ '👤': 'point', '▶': 'peace', '✨': 'open', '🚀': 'cheer' })[s.art] ? `<img class="tm" src="/mascot/${({ '👤': 'point', '▶': 'peace', '✨': 'open', '🚀': 'cheer' })[s.art]}.webp" alt="" width="140" height="140">` : `<div class="ico" aria-hidden="true">${s.art}</div>`}`;
   $('#tutStep').textContent = `Schritt ${tutI + 1} von ${TUT.length}`; $('#tutTitle').textContent = s.t; $('#tutText').innerHTML = typeof s.h === 'function' ? s.h() : s.h;
   $('#tutDots').innerHTML = TUT.map((_, i) => `<i class="${i === tutI ? 'on' : ''}"></i>`).join('');
   $('#tutBack').hidden = tutI === 0; $('#tutNext').textContent = last ? 'Fertig' : 'Weiter'; $('#tutSkip').hidden = last;
@@ -1768,9 +1741,10 @@ try { if (!localStorage.getItem('osuTutDone')) showTut(0); } catch { showTut(0);
 
 init();
 </script>
-<script src="/extras.js?v=68"></script>
+<script src="/extras.js?v=70"></script>
 <script src="/modes.js?v=4"></script>
 <script src="/analysis.js?v=1"></script>
 <script src="/rankings.js?v=2"></script>
+<script src="/mascot.js?v=70"></script>
 </body>
 </html>
