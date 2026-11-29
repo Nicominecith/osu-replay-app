@@ -374,7 +374,7 @@ header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-
   .gcard:hover,.gcard:focus-visible{border-radius:18px}
 }
 </style>
-<link rel="stylesheet" href="/extras.css?v=66">
+<link rel="stylesheet" href="/extras.css?v=71">
 </head>
 <body>
 <div id="offlineBar" hidden>Du bist offline – gespeicherte Inhalte werden genutzt.</div>
@@ -1228,7 +1228,7 @@ async function openReplay(s) {
     msg('Lade Ton…');
     const pk = M.audio ? await loadAudio(s.beatmapset.id, M.audio, M.bg) : null;
     audio = pk && pk.audio; bgImg = pk && pk.bg;
-    await loadMapBackgroundVideo(s.beatmapset.id, M.video, M.videoOffset);
+    loadMapBackgroundVideo(s.beatmapset.id, M.video, M.videoOffset).catch(() => {});
     if (audio) audio.onerror = () => { audioErr = true; };
     if (audio) audio.preservesPitch = !(mi.bits & 512); window.curMods = mi.bits;
     rate = mi.speed;
@@ -1260,41 +1260,47 @@ async function loadAudio(setId, file, bgName) {
 
 
 
+let vidTok = 0;
+const VID_MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', ogg: 'video/ogg' };
 async function loadMapBackgroundVideo(setId, filename, offset = 0) {
-  const el = $('#mapVideo');
+  const tok = ++vidTok, el = $('#mapVideo'), say = m => { if (window.xExtras && tok === vidTok) xExtras.toast(m); };
   if (!el) return;
-  el.pause(); if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; } el.removeAttribute('src'); el.load(); el.hidden = true;
+  el.pause(); if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; } el.removeAttribute('src'); el.load(); el.hidden = true; el.dataset.show = '0';
   if (!S.mapVideo || !filename || !setId) return;
+  const ext = (filename.split('.').pop() || '').toLowerCase();
   // Browser spielen nur mp4/webm/mov/ogv; .avi/.flv/.wmv würden nur Daten verbrauchen -> Standbild bleibt
-  if (!/\.(mp4|m4v|webm|mov|ogv|ogg)$/i.test(filename)) { if (window.xExtras) xExtras.toast('Die Map hat ein Video (' + filename.split('.').pop().toLowerCase() + '), das der Browser nicht abspielen kann. Das Standbild bleibt.'); return; }
-  // Separate optional request: the normal audio download keeps using noVideo=true.
-  for (const url of [
-    `https://api.nerinyan.moe/d/${setId}?NoHitsound=true&NoStoryboard=true`,
-    `https://osu.direct/api/d/${setId}`
-  ]) {
+  if (!VID_MIME[ext]) return say('Die Map hat ein Video (.' + ext + '), das der Browser nicht abspielen kann. Das Standbild bleibt.');
+  const attach = blob => {
+    if (tok !== vidTok) return false; const b2 = new Blob([blob], { type: VID_MIME[ext] }), u = URL.createObjectURL(b2);
+    el.src = u; el.dataset.objectUrl = u; el.hidden = false; el.muted = true; el.loop = false; el.playsInline = true; el.dataset.show = '0'; el.classList.toggle('contain', !!S.mapVideoContain);
+    el.onloadedmetadata = () => { try { el.currentTime = 0; } catch {} };
+    el.onerror = () => { el.hidden = true; el.removeAttribute('src'); say('Das Map-Video konnte nicht abgespielt werden. Das Standbild bleibt.'); };
+    el.play().catch(() => {}); return true;
+  };
+  const key = `/__mapvideo/${setId}/${filename.toLowerCase()}`; let cache = null;
+  try { cache = await caches.open('osu-replay-video'); const hit = await cache.match(key); if (hit) { if (attach(await hit.blob())) return; } } catch {}
+  say('Lade Map-Video im Hintergrund …');
+  // Separate optional request (ohne noVideo); das Replay startet bereits, das Video kommt nach
+  for (const url of [`https://api.nerinyan.moe/d/${setId}?NoHitsound=true&NoStoryboard=true`, `https://catboy.best/d/${setId}`, `https://osu.direct/api/d/${setId}`]) {
+    if (tok !== vidTok) return;
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
-      if (!r.ok) continue;
-      const ab = await r.arrayBuffer();
+      const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
+      if (!r.ok || +r.headers.get('content-length') > MAX_MAPZIP) continue;
+      const ab = await r.arrayBuffer(); if (tok !== vidTok) return;
       if (!ab.byteLength || ab.byteLength > MAX_MAPZIP) continue;
-      const zip = zipGuard(await JSZip.loadAsync(ab));
-      const f = zip.file(filename) || Object.values(zip.files).find(x => x.name.toLowerCase() === filename.toLowerCase());
+      const zip = zipGuard(await JSZip.loadAsync(ab)), f = zip.file(filename) || Object.values(zip.files).find(x => x.name.toLowerCase() === filename.toLowerCase());
       if (!f) continue;
-      const blob = await f.async('blob');
-      if (!blob.size || blob.size > 120 * 1024 * 1024) continue;
-      const urlObj = URL.createObjectURL(blob);
-      el.src = urlObj; el.dataset.objectUrl = urlObj; el.hidden = false; el.muted = true; el.loop = false; el.playsInline = true; el.dataset.show = '0'; el.classList.toggle('contain', !!S.mapVideoContain);
-      el.onloadedmetadata = () => { try { el.currentTime = 0; } catch {} };
-      el.onerror = () => { el.hidden = true; el.removeAttribute('src'); if (window.xExtras) xExtras.toast('Das Map-Video konnte nicht abgespielt werden. Das Standbild bleibt.'); }; // kaputtes Video: Standbild kommt zurück
-      el.play().catch(() => {});
-      return;
+      const blob = await f.async('blob'); if (!blob.size || blob.size > 150 * 1024 * 1024) continue;
+      if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': VID_MIME[ext] } })); } catch {} }
+      if (attach(blob)) say('Map-Video geladen'); return;
     } catch {}
   }
+  say('Map-Video konnte nicht geladen werden. Das Standbild bleibt.');
 }
 // Hintergrundvideo hat Vorrang: läuft es (Einstellung an, Video geladen), wird das Standbild nicht mehr gezeichnet
 function vidOn() { const el = document.getElementById('mapVideo'); return !!(S.mapVideo && el && !el.hidden && el.src && el.readyState >= 2 && !el.error && el.dataset.show === '1'); }
 function syncMapBackgroundVideo() {
-  const el = $('#mapVideo');
+  const el = $('#mapVideo'), sg = $('#stage'), on = vidOn(); if (sg.classList.contains('vid') !== on) sg.classList.toggle('vid', on);
   if (!el || el.hidden || !el.src) return;
   const op = String(Math.max(.05, 1 - S.dim / 100)); if (el.style.opacity !== op) el.style.opacity = op; // Abdunkeln wirkt auch auf das Video
   el.classList.toggle('contain', !!S.mapVideoContain);
@@ -1667,7 +1673,7 @@ $('#spdv').onclick = () => { $('#spd').value = 1; spdUpd(); };
 let seeking = false;
 $('#seek').oninput = e => { t = +e.target.value; seeking = true; clearTimeout(seeking.t); setTimeout(() => seeking = false, 300); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { playing = false; if (audio) audio.pause(); } });
-$('#close').onclick = () => { $('#viewer').hidden = true; playing = false; if (audio) audio.pause(); resetVideo(); };
+$('#close').onclick = () => { vidTok++; $('#viewer').hidden = true; playing = false; if (audio) audio.pause(); resetVideo(); };
 
 /* ---------- Ohne Anmeldung: eigene .osr-Datei öffnen ---------- */
 async function lookupMd5(md5) {
@@ -1741,7 +1747,7 @@ try { if (!localStorage.getItem('osuTutDone')) showTut(0); } catch { showTut(0);
 
 init();
 </script>
-<script src="/extras.js?v=70"></script>
+<script src="/extras.js?v=71"></script>
 <script src="/modes.js?v=4"></script>
 <script src="/analysis.js?v=1"></script>
 <script src="/rankings.js?v=2"></script>

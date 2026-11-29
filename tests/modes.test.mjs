@@ -70,3 +70,9 @@ test('Knopf „Letztes Replay“ wird nicht mehr eingeblendet', () => {
   const ex = readFileSync(new URL('../public/extras.js', import.meta.url), 'utf8');
   assert.ok(!ex.includes('document.body.append(lastBtn)') && ex.includes('async function showLast() {}'));
 });
+test('Video: Replay wartet nicht mehr auf den Video-Download, Cache und Stage-Fix vorhanden', () => {
+  assert.ok(!idx.includes('await loadMapBackgroundVideo('));
+  assert.ok(idx.includes('loadMapBackgroundVideo(s.beatmapset.id, M.video, M.videoOffset).catch') && idx.includes("caches.open('osu-replay-video')") && idx.includes('vidTok'));
+  const css = readFileSync(new URL('../public/extras.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('#stage{position:relative;isolation:isolate}') && css.includes('.x-viewing #app'));
+});

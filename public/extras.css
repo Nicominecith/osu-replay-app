@@ -370,3 +370,9 @@ input:focus,textarea:focus,select:focus{border-color:#ff9ac4!important;box-shado
 @keyframes m-pop2{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 @media(max-width:600px){#mBubble{bottom:calc(150px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.mascot-welcome img,.tut-art .tm,#msg[data-m=wait]:before,#mBubble.in,#mSplash i:after{animation:none!important}}
+
+/* ---- v0.71: Stage-Fix ---- */
+#stage{position:relative;isolation:isolate}
+#stage canvas#cv{background:#0a0914}
+#stage.vid canvas#cv{background:transparent}
+.x-viewing #app,.x-viewing #guest,.x-viewing #login{visibility:hidden}
