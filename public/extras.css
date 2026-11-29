@@ -58,14 +58,14 @@ body.x-lite *{animation:none!important;transition:none!important;backdrop-filter
 @media(max-width:600px){#ctl{position:sticky;bottom:0;background:var(--bg);z-index:4}#ctl button{min-width:48px;min-height:48px}#xStats{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55dvh}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-#xHub{width:100%;max-width:1000px;margin:18px auto 28px;padding:0 2px;display:grid;gap:12px}
+#xHub{width:100%;max-width:1000px;margin:18px auto 28px;padding:0 2px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #login #xHub{max-width:none;margin:0}
 #xQ{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px}
 #xQ b{font-size:1rem}#xQ small{color:var(--dim)}
 #xQ .qr{display:flex;gap:8px;margin-top:4px}#xQ .qr input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--tx);padding:12px 16px;font:inherit}
 #xQ .qr .btn{padding:0 22px;width:auto;flex:0 0 auto}
-#xGrid{display:grid;gap:10px;grid-template-columns:1fr;align-items:start}
-@media(min-width:760px){#xGrid{grid-template-columns:1fr 1fr}#xGrid details[data-k="replays"]{grid-column:1/-1}}
+#xGrid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:760px){#xGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#xGrid details[data-k="replays"]{grid-column:1/-1}}
 @media(min-width:1180px){#xHub{max-width:1100px}}
 .xd{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .xd summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px}
@@ -79,7 +79,7 @@ body.x-lite *{animation:none!important;transition:none!important;backdrop-filter
 #xHub .xdb button.ghost,#xHub .xdb button.btn{min-height:44px}
 @media(max-width:480px){#xQ .qr{flex-direction:column}#xQ .qr .btn{height:46px}}
 
-#setBody #xHub{max-width:none;margin:20px 0 8px}#setBody #xGrid{grid-template-columns:1fr!important}
+#setBody #xHub{max-width:none;margin:20px 0 8px}#setBody #xGrid{grid-template-columns:minmax(0,1fr)!important}
 
 /* ---- Player responsive (v0.49) ---- */
 #xOv{container-type:size}
@@ -230,3 +230,30 @@ a.x-team:hover,a.x-team:focus-visible{transform:translateY(-1px);border-color:va
 @keyframes xmIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 canvas.xm-in{animation:xmIn .4s ease-out}
 @media (prefers-reduced-motion:reduce){canvas.xm-in{animation:none}#xMode button{transition:none}}
+
+/* ---- v0.66 ---- */
+#xGhost{position:absolute;pointer-events:none;z-index:4}
+#xAna small.dim{display:block;color:var(--dim);margin-top:4px}
+#xAna canvas{width:100%;height:auto;background:#0006;border-radius:8px}
+.xab{width:100%;border-collapse:collapse;font-size:.85rem}.xab th,.xab td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.xcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.xcsb{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:0 0 8px;cursor:pointer;overflow:hidden;font:inherit}
+.xcsb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:6px}.xcsb b{display:block;padding:0 6px;font-size:.85rem;overflow-wrap:anywhere}
+.xcsb:disabled{opacity:.5}.xcsb:hover{border-color:var(--pink)}
+.tag.ok{background:#7de3d033;color:#7de3d0}
+body.x-embed #xHub,body.x-embed #xMode,body.x-embed .tabs{display:none!important}
+
+/* Handy-Fix: nichts darf die Einstellungen breiter als den Bildschirm machen */
+#xHub,#xHub>*,#xGrid>*,#xQ,#xQ>*,.xsec,.xdb,.xi,.xi>div{min-width:0;max-width:100%}
+#setBody,.sb{overflow-x:hidden}
+#setBody>*{min-width:0;max-width:100%}
+.skins{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.skin{min-width:0;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.skin b,.skin small{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.skin .lsdel{z-index:2;background:rgba(18,15,29,.85);border-radius:8px}
+.skin:has(.lsdel) b{padding-right:26px}
+#gsQ{width:100%;box-sizing:border-box;min-width:0}
+.srow.col{min-width:0}
+.srow.col>*{min-width:0;max-width:100%}
+.xi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:480px){.xi{gap:6px;padding:8px}.xi button.ghost{min-width:38px;padding:0 6px}}

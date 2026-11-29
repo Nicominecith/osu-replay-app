@@ -1,3 +1,9 @@
+## v0.66
+- A/B-Replay-Vergleich (zweites .osr, Geister-Cursor, Vergleichstabelle), PP-Verlauf (geschätzt), Over-/Underaim.
+- Embed-Code und /embed-Seite (nur dort Einbettung erlaubt), Community-Skins mit einem Tipp, Einstellungs-Code.
+- Screenshot-Fix (Hintergrundbild blockierte das Speichern; Teilen-Dialog am Handy).
+- Roadmap-Status korrigiert (Spiel enthält Keybinds, Offset, HUD-Editor, .osr-Export schon).
+
 ## v0.60
 - Skin-Unterstützung in taiko, catch und mania (Noten, Hold-Körper, Tasten, Früchte, Catcher, Trommel, Roll-Bahnen, skin.ini [Mania]).
 - Knopf „Letztes Replay“ im Startmenü entfernt.
