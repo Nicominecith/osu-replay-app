@@ -1,6 +1,8 @@
-# Roadmap – Stand v0.68.1
+# Roadmap – Stand v0.68.2
 
 ## Fertig
+- Video-Event-Parser toleriert Leerzeichen und normalisiert Dateipfade.
+- Zusätzlicher Download-Mirror und Fehlerstatus für Map-Videos.
 - Maskottchen in Replay-Statusmeldungen und Lade-/Fehlerzuständen.
 - Optionale Beatmap-Hintergrundvideos im Replay, sofern Video-Datei im Beatmap-Archiv vorhanden und vom Browser dekodierbar.
 - Video-Einstellung in „Einstellungen → Live-Ansicht“; Auswahl wird lokal gespeichert.

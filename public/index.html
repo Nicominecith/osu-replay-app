@@ -1093,9 +1093,9 @@ function parseMap(txt, mods) {
     else if (sec === '[Difficulty]') { const [k, v] = l.split(':'); m.d[k] = +v; }
     else if (sec === '[Events]') {
       const bm = /^0,0,"([^"]+)"/.exec(l);
-      const vm = /^Video,(-?\d+),"([^"]+)"/i.exec(l);
+      const vm = /^Video\s*,\s*(-?\d+)\s*,\s*"([^"]+)"/i.exec(l);
       if (bm) m.bg = bm[1];
-      else if (vm) { m.videoOffset = Number(vm[1]) || 0; m.video = vm[2].replace(/\\\\/g, '/'); }
+      else if (vm) { m.videoOffset = Number(vm[1]) || 0; m.video = vm[2].replace(/\\/g, '/').trim(); }
       else if (l.startsWith('2,')) { const q = l.split(','); m.br.push([+q[1], +q[2]]); }
     }
     else if (sec === '[TimingPoints]') { const a = l.split(','); m.tp.push({ t: +a[0], bl: +a[1], un: a[6] !== '0' }); }
@@ -1273,9 +1273,14 @@ async function loadMapBackgroundVideo(setId, filename, offset = 0) {
   if (el.dataset.objectUrl) { URL.revokeObjectURL(el.dataset.objectUrl); delete el.dataset.objectUrl; }
   el.removeAttribute('src'); el.load(); el.hidden = true;
   if (!S.mapVideo || !filename || !setId) return false;
-  const find = z => z.file(filename) || Object.values(z.files).find(x => x.name.toLowerCase() === filename.toLowerCase());
-  // noVideo=true explicitly strips the very file we need; request the complete beatmap archive.
+  const wanted = filename.split(String.fromCharCode(92)).join('/').replace(/^[/]+/, '').toLowerCase();
+  const find = z => z.file(filename) || Object.values(z.files).find(x =>
+    x.name.split(String.fromCharCode(92)).join('/').replace(/^[/]+/, '').toLowerCase() === wanted
+  );
+  // Request the normal archive: noVideo=1 would remove the video file.
+  // Mirria documents a with-video endpoint; the other mirrors are fallbacks.
   const urls = [
+    `https://mirror.lisek.cc/api/v1/download/${setId}`,
     `https://api.nerinyan.moe/d/${setId}`,
     `https://catboy.best/d/${setId}`,
     `https://osu.direct/api/d/${setId}`
@@ -1289,7 +1294,10 @@ async function loadMapBackgroundVideo(setId, filename, offset = 0) {
       const zip = zipGuard(await JSZip.loadAsync(ab));
       const f = find(zip);
       if (!f || f.dir) continue;
-      const blob = await f.async('blob');
+      const rawBlob = await f.async('blob');
+      const ext = filename.split('.').pop().toLowerCase();
+      const videoMime = ({ mp4: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', ogg: 'video/ogg', mov: 'video/quicktime' })[ext] || rawBlob.type || 'application/octet-stream';
+      const blob = new Blob([rawBlob], { type: videoMime });
       if (!blob.size || blob.size > 150 * 1024 * 1024) continue;
       const objectUrl = URL.createObjectURL(blob);
       el.src = objectUrl; el.dataset.objectUrl = objectUrl;
@@ -1309,6 +1317,10 @@ async function loadMapBackgroundVideo(setId, filename, offset = 0) {
       URL.revokeObjectURL(objectUrl); delete el.dataset.objectUrl;
       el.removeAttribute('src'); el.load(); el.hidden = true;
     } catch {}
+  }
+  if (S.mapVideo && filename) {
+    const status = $('#msg');
+    if (status) status.textContent = 'Beatmap-Video konnte nicht geladen werden – Hintergrundbild wird angezeigt.';
   }
   return false;
 }
