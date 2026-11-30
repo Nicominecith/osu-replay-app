@@ -1,4 +1,15 @@
-# Status der Update-Liste (Stand v0.68)
+# Status der Update-Liste (Stand v0.77)
+
+## Neu in v0.77
+- osu!-`[imagemap]` in Profil-Signaturen wird als responsives Bild mit anklickbaren Hotspots dargestellt, statt den BBCode-Quelltext anzuzeigen.
+- Bild- und Ziel-URLs sowie Hotspot-Koordinaten werden vor dem Rendern geprüft.
+- Renderer-/CSS-Cache-Busting und Service-Worker-Cache für das Update aktualisiert.
+- Hinweis: Die eigene Signatur wird aus `page.raw` der osu!-API gelesen. Wenn dort kein Inhalt vorhanden ist, muss zuerst eine me!-Seite/Signatur im osu!-Profil hinterlegt werden.
+
+## Neu in v0.76
+- Profil-Signatur/me!-Seite wird über einen sicheren BBCode-Renderer dargestellt.
+- Profil zeigt zusätzliche Angaben wie Ort, Beruf und Interessen.
+
 
 ## Neu in v0.68
 - Maskottchen in Replay-Statusmeldungen und Lade-/Fehlerzuständen.
