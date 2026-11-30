@@ -393,3 +393,12 @@ input:focus,textarea:focus,select:focus{border-color:#ff9ac4!important;box-shado
 .xb[data-xm=ab].on{background:var(--pink);color:#1a0b14}
 @media (pointer:coarse){#xBar .xb,#ctl button{min-height:46px;min-width:46px}}
 @media (min-width:820px) and (min-height:700px){#xBar{flex-wrap:wrap;overflow:visible;justify-content:center;row-gap:8px}}
+
+/* ---- v0.76: Signatur im Profil ---- */
+.x-bb{max-height:380px;overflow:auto;overflow-wrap:anywhere;line-height:1.45;padding:10px 12px;background:#0006;border:1px solid var(--line);border-radius:12px}
+.x-bb img{max-width:100%;height:auto;border-radius:6px;vertical-align:middle}
+.x-bb .bb-c{text-align:center}.x-bb .bb-n{background:#ffffff10;border-radius:8px;padding:8px;margin:6px 0}
+.x-bb blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--pink);color:var(--dim)}
+.x-bb pre{overflow:auto;background:#000a;padding:8px;border-radius:8px}.x-bb h5{margin:8px 0 4px;font-size:1rem}
+.x-bb a{color:var(--mint,#7de3d0)}.x-bb ul{margin:4px 0;padding-left:20px}.x-bb .bb-box{margin:6px 0}
+.x-profile-section .x-info{color:var(--dim);margin:8px 0 0}

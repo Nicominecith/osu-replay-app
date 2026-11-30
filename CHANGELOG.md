@@ -1,3 +1,6 @@
+## v0.76
+- Profil: Signatur/me!-Seite (BBCode) wird sicher dargestellt (public/bbcode.js); Zusatzinfos zu Ort, Beruf, Interessen.
+
 ## v0.75
 - A/B-Vergleich ausgebaut (Name am B-Cursor, Abstandsgraph, Top-Abweichungen mit Sprung, B tauschen/ausblenden, Warnung bei DT/HT-Unterschied).
 - Loop-Abschnitt, Wake Lock, Auto-Pause im Hintergrund, Doppeltipp-Spulen (Touch), responsive Leiste für Tablet/PC.
