@@ -27,3 +27,18 @@ test('Einbindung im Profil', () => {
   assert.ok(idx.includes('window.xBB(sigRaw)') && idx.includes('Signatur / Über mich') && idx.includes('/bbcode.js'));
   assert.ok(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').includes('/bbcode.js'));
 });
+
+test('osu! imagemap rendert Bild und prozentuale anklickbare Bereiche statt Rohcode', () => {
+  const h = bb('[imagemap]\nhttps://images.example/banner.png\n0 0 23.38 100\nhttps://osu.ppy.sh/users/7341183/osu ASecretBox\n27.24 21.67 19.29 51.99\nhttps://osu.ppy.sh/users/12736534/osu treyarch\n[/imagemap]');
+  assert.match(h, /class="bb-imagemap"/);
+  assert.match(h, /src="https:\/\/images\.example\/banner\.png"/);
+  assert.match(h, /left:0%;top:0%;width:23\.38%;height:100%/);
+  assert.match(h, /href="https:\/\/osu\.ppy\.sh\/users\/7341183\/osu"/);
+  assert.doesNotMatch(h, /\\[imagemap\\]/i);
+});
+
+test('imagemap verwirft unsichere URLs und ungültige Flächen', () => {
+  const h = bb('[imagemap]\nhttps://images.example/banner.png\n-1 0 30 100\njavascript:alert(1)\n0 0 20 100\nhttps://osu.ppy.sh/users/1\n[/imagemap]');
+  assert.equal((h.match(/class="bb-map-area"/g) || []).length, 1);
+  assert.doesNotMatch(h, /javascript:/i);
+});

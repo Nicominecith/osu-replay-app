@@ -1,5 +1,5 @@
 // Service Worker: Offline-Unterstützung für Osu Replay
-const V = 'osu-replay-v76', DATA = V + '-data';
+const V = 'osu-replay-v77', DATA = V + '-data';
 const SHELL = ['/', '/index.html', '/extras.js', '/extras.css', '/modes.js', '/bbcode.js', '/mascot.js', '/mascot/hi.webp', '/mascot/wait.webp', '/mascot/thumbs.webp', '/mascot/shock.webp', '/mascot/cheer.webp', '/mascot/shrug.webp', '/mascot/sleepy.webp', '/analysis.js', '/rankings.js', '/manifest.json', '/vendor/jszip.min.js', '/vendor/lzma-d-min.js', '/banner.png', '/favicon.png'];
 const EXTRA = [];
 self.addEventListener('install', e => {

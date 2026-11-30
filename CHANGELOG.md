@@ -1,3 +1,8 @@
+## v0.77
+- Fix: osu!-`[imagemap]` in Signaturen wird als responsives Bild mit klickbaren Prozent-Flächen statt als BBCode-Quelltext gerendert.
+- Sicherheitsprüfung für Bild-/Ziel-URLs und Hotspot-Koordinaten; Cache-Busting für Renderer/CSS und neuer Service-Worker-Cache.
+- Die eigene Signatur wird weiterhin direkt aus `page.raw` der osu!-API gelesen; fehlt sie dort, muss sie zuerst im osu!-Profil hinterlegt werden.
+
 ## v0.76
 - Profil: Signatur/me!-Seite (BBCode) wird sicher dargestellt (public/bbcode.js); Zusatzinfos zu Ort, Beruf, Interessen.
 
