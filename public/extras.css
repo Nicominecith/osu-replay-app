@@ -383,3 +383,13 @@ input:focus,textarea:focus,select:focus{border-color:#ff9ac4!important;box-shado
 /* v0.73: Hinweise (Toasts) volle Breite oben statt schmal über der Steuerung */
 #xToast{left:12px;right:12px;bottom:auto;top:calc(10px + env(safe-area-inset-top));transform:none;align-items:center}
 #xToast div{font-size:.9rem;line-height:1.35;max-width:min(100%,460px);padding:8px 14px}
+
+/* ---- v0.75: Loop, Doppeltipp, A/B, Responsive ---- */
+#xTl{position:relative}
+.xloop{position:absolute;top:0;bottom:0;background:#ffd16655;border-left:2px solid #ffd166;border-right:2px solid #ffd166;pointer-events:none;border-radius:3px}
+.xseek{position:absolute;top:44%;z-index:6;background:#000b;color:#fff;font-weight:800;padding:8px 14px;border-radius:999px;pointer-events:none;animation:xt .25s ease}
+.xdv{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.lk{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer;min-height:36px}
+.xb[data-xm=ab].on{background:var(--pink);color:#1a0b14}
+@media (pointer:coarse){#xBar .xb,#ctl button{min-height:46px;min-width:46px}}
+@media (min-width:820px) and (min-height:700px){#xBar{flex-wrap:wrap;overflow:visible;justify-content:center;row-gap:8px}}

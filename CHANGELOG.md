@@ -1,3 +1,7 @@
+## v0.75
+- A/B-Vergleich ausgebaut (Name am B-Cursor, Abstandsgraph, Top-Abweichungen mit Sprung, B tauschen/ausblenden, Warnung bei DT/HT-Unterschied).
+- Loop-Abschnitt, Wake Lock, Auto-Pause im Hintergrund, Doppeltipp-Spulen (Touch), responsive Leiste für Tablet/PC.
+
 ## v0.74
 - .avi-Support: Map-Videos in .avi/.flv/.wmv/.mpg/.mkv werden in einem Web Worker mit ffmpeg.wasm zu H.264/MP4 umgewandelt (480p, ohne Ton, max. 7 min), im Cache gespeichert und beim nächsten Mal sofort genutzt.
 - Neue Dateien: public/vendor/ffmpeg/ (Kern 32 MB, nur bei Bedarf geladen), Test tests/video-transcode.test.mjs.

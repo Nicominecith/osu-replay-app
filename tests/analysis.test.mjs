@@ -37,3 +37,11 @@ test('Einbindung: Skripte, Skin-Liste, Embed-Header, Screenshot-Fix', () => {
   assert.match(rd('../public/extras.js'), /S\.bg = false; try \{ draw\(t\)/);
   assert.ok(rd('../public/sw.js').includes('/analysis.js'));
 });
+test('A/B: Abstandsverlauf und größte Abweichungen', () => {
+  const Fa = [{ t: 0, x: 0, y: 0 }, { t: 10000, x: 0, y: 0 }], Fb = [{ t: 0, x: 0, y: 0 }, { t: 3000, x: 0, y: 0 }, { t: 4000, x: 100, y: 0 }, { t: 5000, x: 0, y: 0 }, { t: 10000, x: 0, y: 0 }];
+  const s = A.distSeries(Fa, Fb, 0, 10000, 500); assert.equal(s.length, 20);
+  const top = A.topDev(s, 3, 3000); assert.equal(top[0].t, 4000); assert.ok(top[0].d > 90); assert.ok(top.length >= 1);
+});
+test('Neue Funktionen sind eingebunden (Loop, Wake Lock, Doppeltipp, A/B zuerst)', () => {
+  const j = rd('../public/analysis.js'); for (const k of ['loopStep', 'navigator.wakeLock', 'xseek', 'bar.prepend', 'data-seek']) assert.ok(j.includes(k), k);
+});
