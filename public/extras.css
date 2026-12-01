@@ -402,8 +402,7 @@ input:focus,textarea:focus,select:focus{border-color:#ff9ac4!important;box-shado
 .x-bb pre{overflow:auto;background:#000a;padding:8px;border-radius:8px}.x-bb h5{margin:8px 0 4px;font-size:1rem}
 .x-bb a{color:var(--mint,#7de3d0)}.x-bb ul{margin:4px 0;padding-left:20px}.x-bb .bb-box{margin:6px 0}
 .x-profile-section .x-info{color:var(--dim);margin:8px 0 0}
-/* osu! [imagemap] – responsive Bildfläche mit Prozent-Hotspots */
-.x-bb .bb-imagemap{position:relative;display:block;width:100%;max-width:100%;line-height:0;margin:4px 0}
-.x-bb .bb-imagemap>img{display:block;width:100%;max-width:100%;height:auto;border-radius:6px}
-.x-bb .bb-map-area{position:absolute;display:block;z-index:1;border:1px solid transparent;border-radius:3px;line-height:normal}
-.x-bb .bb-map-area:focus-visible,.x-bb .bb-map-area:hover{border-color:#fff;background:#ffffff18;outline:2px solid var(--mint,#7de3d0);outline-offset:-2px}
+
+.bb-map{position:relative;display:inline-block;max-width:100%;line-height:0;vertical-align:top}.bb-map img{display:block;max-width:100%;height:auto}
+.bb-map a{position:absolute;display:block;outline:0;border-radius:4px;transition:background .15s}.bb-map a:hover,.bb-map a:focus-visible{background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff88}
+.x-bb code{background:#000a;padding:1px 6px;border-radius:5px}.bb-sp{background:#555;color:#555;border-radius:3px;cursor:pointer}.bb-sp:hover,.bb-sp:focus{color:inherit;background:#ffffff14}

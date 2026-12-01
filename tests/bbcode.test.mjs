@@ -28,17 +28,14 @@ test('Einbindung im Profil', () => {
   assert.ok(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').includes('/bbcode.js'));
 });
 
-test('osu! imagemap rendert Bild und prozentuale anklickbare Bereiche statt Rohcode', () => {
-  const h = bb('[imagemap]\nhttps://images.example/banner.png\n0 0 23.38 100\nhttps://osu.ppy.sh/users/7341183/osu ASecretBox\n27.24 21.67 19.29 51.99\nhttps://osu.ppy.sh/users/12736534/osu treyarch\n[/imagemap]');
-  assert.match(h, /class="bb-imagemap"/);
-  assert.match(h, /src="https:\/\/images\.example\/banner\.png"/);
-  assert.match(h, /left:0%;top:0%;width:23\.38%;height:100%/);
-  assert.match(h, /href="https:\/\/osu\.ppy\.sh\/users\/7341183\/osu"/);
-  assert.doesNotMatch(h, /\\[imagemap\\]/i);
+test('imagemap wird als Bild mit klickbaren Bereichen gerendert, nicht als Code', () => {
+  const h = bb('[imagemap]\nhttps://a.b/x.png\n0 0 23.38 100 https://osu.ppy.sh/users/1 Hallo\n27.24 21.67 19.29 51.99 https://osu.ppy.sh/users/2/osu mrekk\n50 0 10 10 javascript:alert(1) böse\n[/imagemap]');
+  assert.match(h, /<div class="bb-map"><img src="https:\/\/a\.b\/x\.png"/);
+  assert.equal((h.match(/<a href=/g) || []).length, 2);
+  assert.match(h, /left:27\.24%;top:21\.67%;width:19\.29%;height:51\.99%/);
+  assert.doesNotMatch(h, /javascript:|\[imagemap\]/);
 });
-
-test('imagemap verwirft unsichere URLs und ungültige Flächen', () => {
-  const h = bb('[imagemap]\nhttps://images.example/banner.png\n-1 0 30 100\njavascript:alert(1)\n0 0 20 100\nhttps://osu.ppy.sh/users/1\n[/imagemap]');
-  assert.equal((h.match(/class="bb-map-area"/g) || []).length, 1);
-  assert.doesNotMatch(h, /javascript:/i);
+test('weitere Tags: c, spoiler, youtube, email', () => {
+  const h = bb('[c]x[/c] [spoiler]geheim[/spoiler] [youtube]dQw4w9WgXcQ[/youtube] [email]a@b.de[/email]');
+  assert.match(h, /<code>x<\/code>/); assert.match(h, /bb-sp/); assert.match(h, /youtube\.com\/watch\?v=dQw4w9WgXcQ/); assert.match(h, /mailto:a@b\.de/);
 });

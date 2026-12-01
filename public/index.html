@@ -949,7 +949,7 @@ async function showPlayerProfile(id, knownUser = null) {
     const st = u.statistics || {};
     const rawGroups = Array.isArray(u.groups) ? u.groups : [];
     const badges = Array.isArray(u.badges) ? u.badges : [];
-    const sigRaw = u.page && typeof u.page.raw === 'string' ? u.page.raw.trim() : '', sigHtml = sigRaw && window.xBB ? window.xBB(sigRaw) : '';
+    const sigRaw = u.page && typeof u.page.raw === 'string' ? u.page.raw.trim() : '', sigHtml = window.xBB ? (sigRaw ? window.xBB(sigRaw) : (u.page && typeof u.page.html === 'string' && u.page.html.trim() ? window.xBB.fromHtml(u.page.html) : '')) : '';
     const infoLine = [['📍', u.location], ['💼', u.occupation], ['❤', u.interests], ['Discord', u.discord], ['Twitter', u.twitter]].filter(x => x[1]).map(x => `${x[0]} ${esc(x[1])}`).join(' · ');
     const stat = (label, value) => `<div class="x-profile-stat"><b>${esc(value == null || value === '' ? '–' : value)}</b><small>${label}</small></div>`;
     const rank = st.global_rank ? `#${Number(st.global_rank).toLocaleString('de-DE')}` : '–';
@@ -981,7 +981,7 @@ async function showPlayerProfile(id, knownUser = null) {
     <div class="x-profile-stats">${stat('Globaler Rang',rank)}${stat('Landesrang',countryRank)}${stat('PP',st.pp != null ? Math.round(st.pp).toLocaleString('de-DE') : '–')}${stat('Accuracy',st.hit_accuracy != null ? Number(st.hit_accuracy).toFixed(2)+'%' : '–')}${stat('Level',st.level && st.level.current != null ? `${st.level.current}` : '–')}${stat('Spielzeit',st.play_time != null ? `${Math.round(st.play_time/3600)} h` : '–')}</div>
     <div class="x-profile-section"><h3>Team & Gruppen</h3>${membershipMarkup}</div>
     <div class="x-profile-section"><h3>Badges</h3>${badges.length ? `<div class="x-badges">${badges.map(b => `<a href="${esc(b.url || '#')}" target="_blank" rel="noopener" title="${esc(b.description || b.name || 'Badge')}"><img src="${esc(b.image_url || '')}" alt="${esc(b.name || 'Badge')}"></a>`).join('')}</div>` : '<p>Keine Badges vorhanden.</p>'}</div>
-    <div class="x-profile-section"><h3>Signatur / Über mich</h3>${sigHtml ? `<div class="x-bb">${sigHtml}</div>` : '<p>Keine Signatur oder me!-Seite hinterlegt.</p>'}${infoLine ? `<p class="x-info">${infoLine}</p>` : ''}<small>Mitglied seit ${u.join_date ? new Date(u.join_date).toLocaleDateString('de-DE') : '–'} · ${Number(u.follower_count || 0).toLocaleString('de-DE')} Follower</small></div>`;
+    <div class="x-profile-section"><h3>Signatur / Über mich</h3>${sigHtml ? `<div class="x-bb">${sigHtml}</div>` : `<div class="m-empty"><img src="/mascot/shrug.webp" alt="" width="72" height="72"><p>Noch keine me!-Seite. <a href="https://osu.ppy.sh/users/${esc(String(u.id || ''))}" target="_blank" rel="noopener noreferrer" style="color:var(--mint,#7de3d0)">Auf osu! ansehen &amp; bearbeiten ↗</a></p></div>`}${infoLine ? `<p class="x-info">${infoLine}</p>` : ''}<small>Mitglied seit ${u.join_date ? new Date(u.join_date).toLocaleDateString('de-DE') : '–'} · ${Number(u.follower_count || 0).toLocaleString('de-DE')} Follower</small></div>`;
   } catch (err) { body.innerHTML = `<div class="msg">${esc(err.message || 'Spielerprofil konnte nicht geladen werden.')}</div>`; }
 }
 function addReplayOwner(s) {
