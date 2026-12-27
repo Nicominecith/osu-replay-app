@@ -609,7 +609,8 @@ async function lsLoad(n) {
   try {
     const rec = await idb('readonly', st => st.get(n)); if (!rec) return;
     const z = zipGuard(await JSZip.loadAsync(rec.blob)), files = {};
-    for (const f of Object.values(z.files)) if (!f.dir) files[f.name.split(/[\\/]/).pop().toLowerCase()] = f;
+    const depth = f => f.name.split(/[\\/]/).length, inis = Object.values(z.files).filter(f => /(^|[\\/])skin\.ini$/i.test(f.name)), top = inis.length ? Math.min(...inis.map(depth)) : Infinity;
+    for (const f of Object.values(z.files)) if (!f.dir && depth(f) <= top) files[f.name.split(/[\\/]/).pop().toLowerCase()] = f; // Varianten in Unterordnern (Bonus/) nicht übernehmen
     const sk = { img: {}, snd: {}, col: [], pre: 'default', ov: -2 };
     const ini = files['skin.ini'] ? await files['skin.ini'].async('string') : '';
     for (const ln of ini.split(/\r?\n/)) {
@@ -622,7 +623,7 @@ async function lsLoad(n) {
     sk.mania = []; { let cur = null; for (const ln of ini.split(/\r?\n/)) { const sm = /^\s*\[(.+?)\]/.exec(ln); if (sm) { cur = sm[1].toLowerCase() === 'mania' ? {} : null; if (cur) sk.mania.push(cur); continue; } const kv = cur && /^\s*([A-Za-z0-9]+)\s*:\s*(.*?)\s*$/.exec(ln); if (kv) cur[kv[1].toLowerCase()] = kv[2]; } }
     const img = async b => { for (const [fn, hd] of [[b + '@2x.png', 2], [b + '.png', 1], [b + '@2x.jpg', 2], [b + '.jpg', 1]]) if (files[fn]) { try { const im = new Image(); im.src = URL.createObjectURL(await files[fn].async('blob')); await im.decode().catch(() => {}); if (im.naturalWidth) { im.hd = hd; return im; } } catch {} } return null; };
     sk.load = img;
-    const want = ['hitcircle', 'hitcircleoverlay', 'approachcircle', 'cursor', 'cursortrail', 'sliderb0', 'sliderfollowcircle', 'reversearrow', 'sliderendcircle', 'spinner-background', 'spinner-bottom', 'spinner-top', 'spinner-middle2', 'spinner-middle', 'spinner-circle', 'spinner-approachcircle', 'spinner-spin', 'hit300', 'hit100', 'hit50', 'hit0'];
+    const want = ['hitcircle', 'hitcircleoverlay', 'approachcircle', 'cursor', 'cursortrail', 'sliderb0', 'sliderfollowcircle', 'reversearrow', 'sliderendcircle', 'spinner-background', 'spinner-bottom', 'spinner-top', 'spinner-middle2', 'spinner-middle', 'spinner-circle', 'spinner-approachcircle', 'spinner-spin', 'hit300', 'hit100', 'hit50', 'hit0', 'scorebar-bg', 'scorebar-colour', 'scorebar-ki', 'score-x', 'score-dot', 'score-percent', ...Array.from({ length: 10 }, (_, i) => 'score-' + i)];
     for (let i = 0; i < 10; i++) want.push(sk.pre + '-' + i);
     await Promise.all(want.map(async w => { sk.img[w] = await img(w); }));
     if (!sk.img.sliderb0) sk.img.sliderb0 = await img('sliderb');
@@ -987,7 +988,7 @@ function addReplayOwner(s) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'x-replay-owner'; b.dataset.profile = String(Number(owner.id) || 0);
   b.textContent = `👤 Replay von ${owner.username || 'Spieler'} · Profil ansehen ↗`;
-  title.insertAdjacentElement('afterend', b);
+  document.getElementById('vbar').prepend(b);
 }
 document.addEventListener('click', e => {
   const p = e.target.closest('[data-profile]');
@@ -1636,6 +1637,7 @@ function draw(t) {
   }
   if (!S.hud) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
+  if (window.skinHud && skinHud(g, hp, e, e.s * M.k)) return;
   g.fillStyle = '#2f2850'; g.fillRect(24, 18, 380, 14);
   g.fillStyle = hp > .5 ? '#7de3d0' : hp > .25 ? '#ffd166' : '#ff4d6d'; g.fillRect(24, 18, 380 * hp, 14);
   g.fillStyle = '#f1ecff';
@@ -1670,7 +1672,7 @@ function schedSnd() {
 }
 
 $('#pp').onclick = cv.onclick = () => {
-  if (!M) return;
+  if (!M || $('#pp').disabled) return; // gesperrt, solange noch geladen wird
   try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { actx = null; }
   $('#msg').textContent = ''; if (t >= end) t = 0; playing = !playing;
   if (playing && audio) {
@@ -1760,6 +1762,7 @@ init();
 </script>
 <script src="/bbcode.js?v=2"></script>
 <script src="/game.js"></script>
+<script src="/player.js"></script>
 <script src="/extras.js?v=77"></script>
 <script src="/modes.js?v=4"></script>
 <script src="/analysis.js?v=2"></script>

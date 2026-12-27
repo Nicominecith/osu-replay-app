@@ -1,0 +1,9 @@
+{
+  "name": "osu-replay",
+  "version": "1.0.0",
+  "description": "Osu Replay als Desktop-App",
+  "author": "Nicominecith",
+  "main": "main.js",
+  "devDependencies": { "electron": "41.0.0", "electron-builder": "26.0.12" },
+  "build": { "appId": "io.github.nicominecith.osureplay", "productName": "Osu Replay", "files": ["main.js", "config.json"], "linux": { "target": "AppImage", "category": "Game", "icon": "../public/favicon.png" } }
+}
