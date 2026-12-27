@@ -46,19 +46,7 @@
   const X = { cur: null, lastM: null, errs: [], misses: [], zoom: 1, mute: 0, stats: false, fps: false, mode: 0, rec: null, demo: false, zx: 50, zy: 50 };
 
   /* ---------- Spiel-Anbindung: .osz / Beispiel-Map (3, 10, 34) ---------- */
-  const gameWin = () => { const f = q('#nicominecithIf'); return f && f.contentWindow; };
-  async function gameReady() { for (let i = 0; i < 100; i++) { try { const w = gameWin(); if (w && w.document.querySelector('#app canvas')) { await sleep(1500); return w; } } catch {} await sleep(300); } return null; }
-  async function deliverToGame(name, buf) {
-    if (q('#nicominecithFrame').hidden || !q('#nicominecithIf').getAttribute('src')) q('#nicominecithBtn').click();
-    const w = await gameReady(); if (!w) throw new Error('game');
-    const file = new w.File([buf], name, { type: 'application/x-osu-beatmap-archive' }), dt = new w.DataTransfer(); dt.items.add(file);
-    w.dispatchEvent(new w.DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
-    await sleep(1500);
-  }
-  q('#nicominecithIf') && q('#nicominecithIf').addEventListener('load', async () => {
-    if (ls.get('osuSampleDone')) return;
-    try { const w = await gameReady(); if (!w) return; const r = await fetch('/nicominecith/sample.osz'); if (!r.ok) return; await deliverToGame('Nicominecith - Tutorial Beat.osz', await r.arrayBuffer()); ls.set('osuSampleDone', '1'); } catch (e) { console.warn('Beispiel-Map', e); }
-  });
+  const deliverToGame = (name, buf) => window.osuGame.deliver(name, buf);
 
   /* ---------- Schnell-Import per Link / ID (4, 49) ---------- */
   async function quickImport(txt) {
