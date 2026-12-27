@@ -1,11 +1,11 @@
 // Service Worker: Offline-Unterstützung für Osu Replay
-const V = 'osu-replay-v80', DATA = V + '-data';
+const V = 'osu-replay-v81', DATA = V + '-data';
 const SHELL = ['/', '/index.html', '/extras.js', '/extras.css', '/game.js', '/player.css', '/player.js', '/modes.js', '/bbcode.js', '/mascot.js', '/mascot/hi.webp', '/mascot/wait.webp', '/mascot/thumbs.webp', '/mascot/shock.webp', '/mascot/cheer.webp', '/mascot/shrug.webp', '/mascot/sleepy.webp', '/analysis.js', '/rankings.js', '/manifest.json', '/vendor/jszip.min.js', '/vendor/lzma-d-min.js', '/banner.png', '/favicon.png'];
 const EXTRA = [];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(V);
-    await Promise.all([...SHELL.map(u => c.add(u).catch(() => {})), ...EXTRA.map(u => fetch(new Request(u, { mode: 'no-cors' })).then(r => c.put(u, r)).catch(() => {}))]);
+    await Promise.all([...SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})), ...EXTRA.map(u => fetch(new Request(u, { mode: 'no-cors' })).then(r => c.put(u, r)).catch(() => {}))]);
     self.skipWaiting();
   })());
 });
@@ -37,6 +37,7 @@ self.addEventListener('fetch', e => {
       return e.respondWith(netFirst(req, DATA));
     }
     if (req.mode === 'navigate') return e.respondWith(netFirst(req, V, '/index.html'));
+    if (/\.(js|css)$/.test(u.pathname) && !u.pathname.startsWith('/nicominecith/')) return e.respondWith(netFirst(new Request(req, { cache: 'no-cache' }), V));
     return e.respondWith(swr(req));
   }
   if (/(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.host)) e.respondWith(swr(req));
