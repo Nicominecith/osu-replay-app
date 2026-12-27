@@ -39,3 +39,7 @@
 #viewer #ctl #spd{flex:0 1 160px;min-width:90px}
 #ctl .jump{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#ffffff10;color:inherit;font:inherit}
 #vidBtn[aria-pressed="true"]{border-color:var(--sk1)}
+
+/* Video deckt die ganze Bühne ab, damit es mittig hinter dem Spielfeld liegt */
+#viewer #stage .map-bg-video{max-width:none;max-height:none}
+#viewer #stage canvas#cv{justify-self:center}
