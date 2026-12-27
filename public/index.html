@@ -133,8 +133,6 @@ video{width:100%;max-width:min(100%,calc((100vh - 230px)*16/9));max-width:min(10
 .skin{position:relative}.lsdel{position:absolute;top:4px;right:6px;color:var(--dim);padding:4px 8px}
 .lsup{display:block;text-align:center;cursor:pointer;margin-top:4px}
 #nicominecithBtn{background:linear-gradient(90deg,var(--lz),var(--lz2));color:#fff;border:0;font-weight:800}
-#nicominecithFrame{position:fixed;inset:0;z-index:20;background:#000;display:flex;overscroll-behavior:contain}
-#nicominecithFrame iframe{flex:1;border:0;width:100%;height:100%;min-height:0;display:block}
 :root{--lz:#ff66ab;--lz2:#b266ff;--card:#2a2140}
 body{background:radial-gradient(1200px 600px at 80% -10%,#3a1f5c55,transparent),var(--bg)}
 .wrap{max-width:1000px}
@@ -375,6 +373,7 @@ header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-
 }
 </style>
 <link rel="stylesheet" href="/extras.css?v=77">
+<link rel="stylesheet" href="/player.css">
 </head>
 <body>
 <div id="offlineBar" hidden>Du bist offline – gespeicherte Inhalte werden genutzt.</div>
@@ -458,7 +457,6 @@ header{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-
   <button class="ghost more" id="more" hidden>Mehr laden</button>
 </main>
 
-<section id="nicominecithFrame" hidden><iframe id="nicominecithIf" title="nicominecith osu!" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe></section>
 
 <section id="mapview" hidden>
   <div id="mvh"><button class="icon back" id="mvback" data-ic="x" aria-label="Zurück"></button><h2 id="mvt"></h2><p id="mva"></p></div>
@@ -670,7 +668,7 @@ async function syncGameSkin(force) {
     });
     db.close();
     cfg.skin = GID; localStorage.setItem(GKEY, JSON.stringify(cfg)); localStorage.setItem(GFLAG, n);
-    const gf = document.getElementById('nicominecithIf'); if (force && gf && gf.src) { try { gf.contentWindow.location.reload(); } catch {} }
+
   } catch (e) { console.warn('Skin-Sync zum Spiel fehlgeschlagen', e); }
 }
 
@@ -884,10 +882,7 @@ async function fetchMapZip(id) {
 }
 let nicoImporting = false;
 window.nicoHost = {
-  close() { // Spiel schließen (aus dem Spiel-Menü); den Verlaufseintrag für die Zurück-Taste wieder abräumen
-    $('#nicominecithFrame').hidden = true; $('#nicominecithIf').removeAttribute('src');
-    if (typeof nicoHist !== 'undefined' && nicoHist) { nicoHist = false; try { if (history.state && history.state.nicoGame) history.back(); } catch {} }
-  },
+  close() { window.osuGame.close(); },
   async importMaps({ deliver, status, force = false }) {
     if (nicoImporting) return; nicoImporting = true;
     try {
@@ -1028,12 +1023,9 @@ function openMap(s) {
   const pb = $('#mvplay'); pb.disabled = !rp; pb.querySelector('span').textContent = rp ? (me || s._osrBuf ? 'Replay ansehen' : 'Replay ansehen (Anmeldung nötig)') : 'Kein Replay verfügbar'; $('#mvlogin').hidden = true;
   $('#mapview').hidden = false; $('#mapview').scrollTop = 0;
 }
-let nicoHist = false; // Android-Zurück-Taste schließt das Spiel statt die Seite zu verlassen
-addEventListener('popstate', () => { const f = $('#nicominecithFrame'); if (!f.hidden) { nicoHist = false; f.hidden = true; $('#nicominecithIf').removeAttribute('src'); } });
 // Schwarzer Bildschirm auf manchen Handys: WebGPU im Spiel rendert dort schwarz -> einmalig auf WebGL stellen (später in den Spiel-Einstellungen änderbar)
 function forceGameGl() { try { if (localStorage.getItem('osuGameGlSet')) return; const c = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; if (!c.renderer || c.renderer === 'auto') { c.renderer = 'webgl'; localStorage.setItem(GKEY, JSON.stringify(c)); } localStorage.setItem('osuGameGlSet', '1'); } catch {} }
 function syncGameVideo() { try { const c = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; c.backgroundVideo = !!S.mapVideo; localStorage.setItem(GKEY, JSON.stringify(c)); } catch {} }
-$('#nicominecithBtn').onclick = async () => { if (!nicoHist) { try { history.pushState({ nicoGame: 1 }, ''); nicoHist = true; } catch {} } const f = $('#nicominecithIf'); if (!f.src) { await Promise.race([syncGameSkin(), new Promise(r => setTimeout(r, 4000))]); forceGameGl(); syncGameVideo(); f.src = '/nicominecith/index.html?v=45'; } $('#nicominecithFrame').hidden = false; };
 $('#mvback').onclick = () => { $('#mapview').hidden = true; };
 $('#mvplay').onclick = () => { if (!curScore) return; if (!me && !curScore._osrBuf) { $('#mvlogin').hidden = false; return; } openReplay(curScore); };
 $('#mvinfo').onclick = () => showInfo();
@@ -1767,6 +1759,7 @@ try { if (!localStorage.getItem('osuTutDone')) showTut(0); } catch { showTut(0);
 init();
 </script>
 <script src="/bbcode.js?v=2"></script>
+<script src="/game.js"></script>
 <script src="/extras.js?v=77"></script>
 <script src="/modes.js?v=4"></script>
 <script src="/analysis.js?v=2"></script>

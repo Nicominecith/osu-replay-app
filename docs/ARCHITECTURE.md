@@ -36,7 +36,7 @@ flowchart LR
 2. Zusatz-Limiter je Route im Funktionsspeicher (best effort, pro Instanz).
 
 ## Frontend
-Alles in `public/index.html` (CSS, HTML, zwei Inline-Skripte). Offline-Cache über `sw.js`. Replay-Rendering auf Canvas, `.osr`-Parser und LZMA lokal (`public/vendor/`). Das Spiel `public/nicominecith/` ist ein fertiger Build und läuft im iframe (eigene, lockerere CSP).
+Alles in `public/index.html` (CSS, HTML, zwei Inline-Skripte). Offline-Cache über `sw.js`. Replay-Rendering auf Canvas, `.osr`-Parser und LZMA lokal (`public/vendor/`). Das Spiel `public/nicominecith/` ist ein fertiger Build und wird ohne iframe von `public/game.js` direkt in die Seite geladen (CSP der Hauptseite erlaubt dafür `unsafe-eval` und `blob:`).
 
 ## Spiel-Menü: Map-Import und Schließen (`public/nicominecith/assets/*.js`)
 - Kein Overlay mehr: Die Bedienung sitzt im Spielmenü selbst (Einstellungen → Maintenance → „Osu Replay") und im Hauptmenü („Import", „Exit").
