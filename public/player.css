@@ -22,3 +22,20 @@
 #spdv{min-width:52px;min-height:36px;border-radius:18px}
 @media(max-width:699px){#vbar .vb span{display:none}#vbar .vb{min-width:44px}}
 @media(prefers-reduced-motion:reduce){#stage canvas,#game-load i::after{animation:none}}
+
+/* Profil-Button sitzt in der Werkzeugleiste und bleibt klein */
+#viewer #vbar .x-replay-owner{flex:none;align-self:center;height:40px;max-width:52vw;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+/* PC: ganzes Map-Video zeigen, Videoplayer passt in die Höhe */
+@media(min-width:900px){
+#viewer #vbar .x-replay-owner{align-self:stretch;max-width:none}
+#viewer #stage{position:relative;min-width:0;overflow:hidden}
+#viewer #stage .map-bg-video{object-fit:contain}
+#viewer #vp{max-width:min(100%,calc((100dvh - 150px)*16/9));margin:auto}
+}
+
+/* Steuerung: Zeitleiste oben, Tasten darunter */
+#viewer #ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#viewer #ctl #seek{order:-1;flex:1 1 100%;width:100%}
+#viewer #ctl #spd{flex:0 1 160px;min-width:90px}
+#ctl .jump{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#ffffff10;color:inherit;font:inherit}
+#vidBtn[aria-pressed="true"]{border-color:var(--sk1)}
